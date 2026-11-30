@@ -194,8 +194,10 @@ $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileR
 async function muatHasil(){try{R=(await api("hasil")).hasil;tabel()}catch(e){msg(e.message,1)}}
 $("muat").onclick=muatHasil;$("fb").onchange=tabel;
 const rows=()=>R.filter(x=>!$("fb").value||x.bidang===$("fb").value);
+const bt=x=>{const T=(x.total||0)+(x.esai||0);if(!x.esai)return[x.benar,T];if(!x.dinilai)return[null,T];const eb=x.esaiBenar!=null?x.esaiBenar:(x.skorEsai!=null&&x.maksEsai?Math.round(x.skorEsai/(x.maksEsai/x.esai)):0);return[(x.benar||0)+eb,T]};
+const btTeks=x=>{const[b,t]=bt(x);return(b==null?"–":b)+"/"+t};
 function tabel(){const L=rows();$("tb").replaceChildren(...L.map((x,i)=>h("tr",{},h("td",{},h("input",{type:"checkbox",checked:PIL.has(x.id),onchange:e=>{e.target.checked?PIL.add(x.id):PIL.delete(x.id);cekPil()}})),h("td",{textContent:i+1}),h("td",{textContent:x.nama}),h("td",{textContent:x.bidang}),
-  h("td",{textContent:x.nilai==null?"⏳ Menunggu essay":x.nilai}),h("td",{textContent:x.benar+"/"+x.total}),h("td",{textContent:x.pelanggaran||0}),h("td",{textContent:new Date(x.waktu).toLocaleString("id-ID")}),h("td",{},x.esai?h("button",{textContent:x.dinilai?"Lihat/ubah":"Periksa",onclick:()=>periksa(x)}):""))));
+  h("td",{textContent:x.nilai==null?"⏳ Menunggu essay":x.nilai}),h("td",{textContent:btTeks(x)}),h("td",{textContent:x.pelanggaran||0}),h("td",{textContent:new Date(x.waktu).toLocaleString("id-ID")}),h("td",{},x.esai?h("button",{textContent:x.dinilai?"Lihat/ubah":"Periksa",onclick:()=>periksa(x)}):""))));
   cekPil();$("hc").textContent=L.length+" hasil"+(L.filter(x=>x.nilai!=null).length?" · rata-rata nilai "+Math.round(L.filter(x=>x.nilai!=null).reduce((a,x)=>a+x.nilai,0)/L.filter(x=>x.nilai!=null).length):"")}
 let PX=null;
 async function periksa(x){try{const e=await api("esaiGet",{id:x.id});PX=x;$("ovj").textContent="Periksa Essay — "+x.nama+" ("+x.bidang+")";$("ovm").textContent="";
@@ -222,7 +224,7 @@ $("unduh").onclick=()=>{
   if(typeof XLSX==="undefined")return msg("Pustaka Excel belum termuat. Muat ulang halaman lalu coba lagi.",1);
   const L=rows();if(!L.length)return msg("Belum ada hasil untuk diunduh.",1);
   const aoa=[["No","Nama","Tes","Nilai","Benar","Total Soal","Pelanggaran","Waktu Pengerjaan"]]
-    .concat(L.map((x,i)=>[i+1,x.nama,x.bidang,x.nilai==null?"Menunggu essay":x.nilai,x.benar,x.total,x.pelanggaran||0,fmtWaktu(x.waktu)]));
+    .concat(L.map((x,i)=>[i+1,x.nama,x.bidang,x.nilai==null?"Menunggu essay":x.nilai,bt(x)[0]==null?"-":bt(x)[0],bt(x)[1],x.pelanggaran||0,fmtWaktu(x.waktu)]));
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   ws["!cols"]=[{wch:5},{wch:28},{wch:16},{wch:8},{wch:8},{wch:11},{wch:12},{wch:18}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Hasil Tes");
