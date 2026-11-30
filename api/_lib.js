@@ -4,8 +4,8 @@ const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.K
 const K = "Tes Kompetensi";
 const TES = {
   metalurgi: { nama: "T. Metalurgi", jenis: K },
-  mesin: { nama: "T. Mesin", jenis: K },
-  industri: { nama: "T. Industri", jenis: K },
+  mesin: { nama: "Management Trainee", jenis: K },
+  industri: { nama: "Purchasing", jenis: K },
   k3: { nama: "K3", jenis: K },
   lingkungan: { nama: "T. Lingkungan", jenis: K },
   kognitif: { nama: "Tes Kognitif", jenis: "Tes Kognitif" },
