@@ -44,7 +44,7 @@ small,.muted{color:var(--muted);font-size:.88rem}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row>*{width:auto}.grow{flex:1;min-width:150px}
 .q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}.qh{display:flex;justify-content:space-between;margin-bottom:8px;gap:8px}
 .opt{display:flex;gap:8px;align-items:center;margin-top:6px}.opt input[type=radio]{width:auto}.opt input[type=text]{flex:1}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}input[type=checkbox]{width:auto}.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:50}.ov .card{width:100%;max-width:760px;margin:0}.jw{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 8px}.sk{display:flex;gap:8px;align-items:center}.sk input{width:90px}.gb{margin:8px 0}.gb img{display:block;max-height:150px;max-width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}input[type=checkbox]{width:auto}.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:50}.ov .card{width:100%;max-width:760px;margin:0}.jw{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 8px}.sk{display:flex;gap:8px;align-items:center}.sk input{width:90px}.ov .q{position:relative}.star{position:absolute;top:6px;right:12px;color:var(--bad);font-weight:800;font-size:1.5rem;line-height:1}.q.belum{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:.85rem}
 @media(max-width:860px){.side{position:fixed;left:-290px;z-index:30;transition:left .2s;box-shadow:var(--sh)}.side.open{left:0}.grid2{grid-template-columns:1fr}.menu{display:block}.content{padding:16px}.top{padding:12px 16px}.live{margin-left:0}}
 </style></head><body>
@@ -200,14 +200,17 @@ function tabel(){const L=rows();$("tb").replaceChildren(...L.map((x,i)=>h("tr",{
 let PX=null;
 async function periksa(x){try{const e=await api("esaiGet",{id:x.id});PX=x;$("ovj").textContent="Periksa Essay — "+x.nama+" ("+x.bidang+")";$("ovm").textContent="";
   $("ovb").replaceChildren(h("p",{className:"muted",textContent:"Pilihan ganda: benar "+x.benar+" dari "+x.total+". Nilai akhir dihitung dari poin pilihan ganda + poin essay."}),
-  ...e.items.map((it,k)=>h("div",{className:"q"},h("b",{textContent:"Essay "+(k+1)+" · poin maksimal "+it.bobot}),h("p",{textContent:it.t,style:"margin:6px 0"}),
+  ...e.items.map((it,k)=>h("div",{className:"q"},!e.skor?h("span",{className:"star",textContent:"*",title:"Belum dinilai"}):"",h("b",{textContent:"Essay "+(k+1)+" · poin maksimal "+it.bobot}),h("p",{textContent:it.t,style:"margin:6px 0"}),
     h("div",{className:"jw",textContent:it.a||"(tidak dijawab)"}),
     it.k?h("div",{className:"jw",style:"border-color:var(--ok)",textContent:"Kunci: "+it.k}):h("div",{className:"muted",textContent:"(Kunci jawaban tidak diisi)"}),
     h("div",{className:"sk"},...[["b","Benar (+"+it.bobot+")"],["s","Salah (0)"]].map(([v,l])=>h("label",{className:"sk",style:"margin:0;font-weight:600"},h("input",{type:"radio",name:"sk"+k,value:v,style:"width:auto",checked:!!e.skor&&(v==="b")===(e.skor[k]>=it.bobot)}),l))))));
   $("ov").hidden=false}catch(er){msg(er.message,1)}}
 $("ovx").onclick=()=>{$("ov").hidden=true};
+$("ovb").addEventListener("change",e=>{const c=e.target.closest(".q");if(c){c.classList.remove("belum");const s=c.querySelector(".star");if(s)s.remove()}});
 $("ovs").onclick=async()=>{const n=document.querySelectorAll("#ovb .q").length,skor=[];for(let k=0;k<n;k++){const r=document.querySelector('#ovb input[name="sk'+k+'"]:checked');skor.push(r?r.value==="b":null)}
-  if(skor.some(v=>v===null))return $("ovm").textContent="Pilih Benar atau Salah untuk setiap soal essay.";$("ovm").textContent="Menyimpan…";
+const kosong=[...document.querySelectorAll("#ovb .q")].filter((c,k)=>skor[k]===null);
+  if(kosong.length){kosong.forEach(c=>{c.classList.add("belum");if(!c.querySelector(".star"))c.prepend(h("span",{className:"star",textContent:"*",title:"Belum dinilai"}))});kosong[0].scrollIntoView({behavior:"smooth",block:"center"});return $("ovm").textContent="Masih ada "+kosong.length+" soal essay yang belum dinilai (ditandai *)."}
+  $("ovm").textContent="Menyimpan…";
   try{const d=await api("esaiNilai",{id:PX.id,skor});$("ov").hidden=true;msg("Nilai tersimpan. Nilai akhir "+PX.nama+": "+d.nilai);muatHasil()}catch(er){$("ovm").textContent=er.message}};
 const PIL=new Set();
 function cekPil(){const ids=new Set(rows().map(x=>x.id));[...PIL].forEach(i=>{if(!ids.has(i))PIL.delete(i)});$("hapus").hidden=!PIL.size;$("hapus").textContent="Hapus terpilih ("+PIL.size+")";$("pilihSemua").checked=ids.size>0&&PIL.size===ids.size}
