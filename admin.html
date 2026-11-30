@@ -112,7 +112,7 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),H=["A","B","C","D","E"];
-const GRUP=[["Tes Kompetensi",[["metalurgi","T. Metalurgi"],["mesin","T. Mesin"],["industri","T. Industri"],["k3","K3"],["lingkungan","T. Lingkungan"]]],["Tes Kognitif",[["kognitif","Tes Kognitif"],["ketelitian","Tes Ketelitian"]]],["Tes Psikologi",[["psikologi","Tes Psikologi"]]]];
+const GRUP=[["Tes Kompetensi",[["metalurgi","T. Metalurgi"],["mesin","Management Trainee"],["industri","Purchasing"],["k3","K3"],["lingkungan","T. Lingkungan"]]],["Tes Kognitif",[["kognitif","Tes Kognitif"],["ketelitian","Tes Ketelitian"]]],["Tes Psikologi",[["psikologi","Tes Psikologi"]]]];
 const NAMA={};GRUP.forEach(([,l])=>l.forEach(([k,v])=>NAMA[k]=v));
 const JUDUL=["Dashboard","Kelola Soal","Hasil Peserta","Akses Peserta"];
 let pw=sessionStorage.getItem("pw")||"",S=[],R=[],ST=[];
