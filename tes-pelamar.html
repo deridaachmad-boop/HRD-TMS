@@ -98,7 +98,7 @@ document.addEventListener("keydown",e=>{if($("s2").hidden||sent||!$("ov").hidden
   else if(e.key==="ArrowRight"&&i<soal.length-1){i++;draw()}else if(e.key==="ArrowLeft"&&i>0){i--;draw()}});
 function finish(auto){if(sent)return;sent=true;$("ov").hidden=true;clearInterval(tm);$("s2").hidden=true;$("s3").hidden=false;kirim(auto)}
 async function kirim(auto){$("retry").hidden=true;$("who").textContent="Peserta: "+nama;$("sc").textContent="…";$("sum").textContent="Mengirim jawaban, mohon tunggu.";
-  try{const r=await fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aksi:"kirim",id:sesi,a:ans,v:viol})}),d=await r.json();
+  try{const r=await fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aksi:"kirim",id:sesi,a:ans,v:viol,o:auto?1:0})}),d=await r.json();
     if(!r.ok)throw new Error(d.error);$("sc").textContent=d.esai?"✓":d.nilai;
     $("sum").textContent=(auto?"Waktu habis. ":"")+(d.esai?(d.total?"Pilihan ganda: benar "+d.benar+" dari "+d.total+". ":"")+"Jawaban essay Anda akan diperiksa HRD, dan nilai akhir diumumkan kemudian. ":"Benar "+d.benar+" dari "+d.total+" soal. ")+"Jawaban Anda telah diterima HRD. Terima kasih.";}
   catch(e){$("sc").textContent="!";$("sum").textContent="Jawaban belum terkirim ("+e.message+"). Jangan tutup halaman ini, lalu klik Kirim Ulang.";$("retry").hidden=false;$("retry").onclick=()=>kirim(auto)}}
