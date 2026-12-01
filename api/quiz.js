@@ -55,12 +55,17 @@ module.exports = async (req, res) => {
             if (a[i] === q.j) benar++;
           }
         });
-        const rec = {
+        const det = s.map((q, i) => {
+          const v = a[i], isi = v != null && String(v).trim() !== "";
+          if (q.e) return isi ? "E" : "K";
+          return !isi ? "K" : v === q.j ? "B" : "S";
+        }).join("");
+      const rec = {
           id, nama: ses.nama, bidang: BIDANG[ses.b], jenis: TES[ses.b].jenis, b: ses.b, benar, total: maksPG,
           nilai: esai.length ? null : Math.round((benar / maksPG) * 100),
           pelanggaran: Math.min(99, Math.max(0, parseInt(v) || 0)),
           terlambat: Date.now() - ses.mulai > ses.durasi * 60000 + 90000,
-          waktu: new Date().toISOString(),
+          waktu: new Date().toISOString(), mulai: ses.mulai, durasi: ses.durasi, otomatis: !!body.o, det,
         };
         if (esai.length) {
           rec.esai = esai.length; rec.maksPG = maksPG; rec.maksEsai = maksEsai;
