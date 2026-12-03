@@ -34,6 +34,8 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px
   <p>PT Timur Megah Steel — Human Resource Development</p>
   <label for="nama">Nama lengkap</label>
   <input id="nama" type="text" maxlength="80" placeholder="Masukkan nama lengkap Anda" autocomplete="name">
+  <label for="posisi">Posisi yang dilamar</label>
+  <select id="posisi"><option value="">— Pilih posisi —</option><option>Quality Control</option><option>Human Resource Development</option><option>Purchasing</option><option>K3</option><option>Lingkungan</option><option>Research and Development</option></select>
   <label for="bid">Pilih tes</label>
   <select id="bid"><option value="">— Pilih bidang —</option></select>
   <p id="info" style="margin-top:12px"></p>
@@ -70,9 +72,10 @@ muatBidang();setInterval(()=>{if(!$("s1").hidden&&!document.hidden)muatBidang()}
 $("mulai").onclick=async()=>{
   nama=$("nama").value.trim();bid=$("bid").value;$("err").textContent="";
   if(!nama)return $("err").textContent="Mohon isi nama lengkap.";
+  if(!$("posisi").value)return $("err").textContent="Mohon pilih posisi yang dilamar.";
   if(!bid)return $("err").textContent="Mohon pilih tes.";
   $("mulai").disabled=true;
-  try{const r=await fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aksi:"mulai",nama,b:bid})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Gagal memulai tes");sesi=d.id;soal=d.soal;soal.forEach(x=>{if(x.g)new Image().src="/api/img?id="+x.g});ans=Array(soal.length).fill(null);left=d.durasi*60;
+  try{const r=await fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aksi:"mulai",nama,p:$("posisi").value,b:bid})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Gagal memulai tes");sesi=d.id;soal=d.soal;soal.forEach(x=>{if(x.g)new Image().src="/api/img?id="+x.g});ans=Array(soal.length).fill(null);left=d.durasi*60;
     $("s1").hidden=true;$("s2").hidden=false;draw();tick();tm=setInterval(tick,1000)}
   catch(e){$("err").textContent=e.message;$("mulai").disabled=false;muatBidang()}};
 function tick(){const m=Math.floor(left/60),s=left%60;$("tmr").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
@@ -80,12 +83,14 @@ function tick(){const m=Math.floor(left/60),s=left%60;$("tmr").textContent=Strin
 function tandai(){$("bar").style.width=ans.filter(a=>a!==null).length/soal.length*100+"%";const d=$("dots").children[i];if(d)d.classList.toggle("done",ans[i]!==null)}
 function essayBox(q){const ta=document.createElement("textarea"),c=document.createElement("div");ta.rows=9;ta.maxLength=2000;ta.placeholder="Tulis jawaban Anda di sini…";ta.value=ans[i]||"";c.className="cnt";
   const u=()=>{c.textContent=ta.value.length+" / 2000 karakter"};u();ta.oninput=()=>{ans[i]=ta.value.trim()?ta.value:null;u();tandai()};$("opts").append(ta,c)}
+function isianBox(q){const t=document.createElement("input"),c=document.createElement("div");t.type="text";t.maxLength=60;t.placeholder="Ketik jawaban Anda di sini";t.autocomplete="off";t.spellcheck=false;t.value=ans[i]||"";c.className="cnt";c.textContent="Ketik jawaban singkat, lalu tekan Enter untuk lanjut.";
+  t.oninput=()=>{ans[i]=t.value.trim()?t.value.trim():null;tandai()};t.onkeydown=e=>{if(e.key==="Enter"&&i<soal.length-1){i++;draw()}};$("opts").append(t,c);setTimeout(()=>t.focus(),0)}
 function draw(){const q=soal[i];$("prog").textContent="Soal "+(i+1)+" dari "+soal.length;
   $("bar").style.width=ans.filter(a=>a!==null).length/soal.length*100+"%";$("q").textContent=q.t;const im=$("gambar");if(q.g){im.src="/api/img?id="+q.g;im.hidden=false}else{im.hidden=true;im.removeAttribute("src")}$("opts").replaceChildren();
-  if(q.e)essayBox(q);else q.p.forEach((o,k)=>{const b=document.createElement("button");b.className="opt"+(ans[i]===k?" sel":"");
+  if(q.e)essayBox(q);else if(q.i)isianBox(q);else q.p.forEach((o,k)=>{const b=document.createElement("button");b.className="opt"+(ans[i]===k?" sel":"");
     const l=document.createElement("b");l.textContent=H[k]+".";const t=document.createElement("span");t.textContent=o;b.append(l,t);
     b.onclick=()=>{ans[i]=k;if(q.p.length===2&&i<soal.length-1)i++;draw()};$("opts").append(b)});
-  if(!q.e&&q.p.length===2){const t=document.createElement("div");t.className="cnt";t.textContent="Tekan A atau B di keyboard. Otomatis lanjut ke soal berikutnya.";$("opts").append(t)}
+  if(!q.e&&!q.i&&q.p.length===2){const t=document.createElement("div");t.className="cnt";t.textContent="Tekan A atau B di keyboard. Otomatis lanjut ke soal berikutnya.";$("opts").append(t)}
   $("prev").disabled=i===0;const last=i===soal.length-1;$("next").textContent=last?"Kumpulkan ✓":"Berikutnya →";
   $("next").onclick=last?()=>{const n=ans.filter(a=>a===null).length;
     quiet=Date.now()+60000;const ok=confirm(n?"Masih ada "+n+" soal belum dijawab. Kumpulkan sekarang?":"Kumpulkan jawaban sekarang?");quiet=Date.now()+800;if(ok)finish(false)}:()=>{i++;draw()};
@@ -94,7 +99,7 @@ function draw(){const q=soal[i];$("prog").textContent="Soal "+(i+1)+" dari "+soa
     d.textContent=k+1;d.onclick=()=>{i=k;draw()};$("dots").append(d)})}
 document.addEventListener("keydown",e=>{if($("s2").hidden||sent||!$("ov").hidden||/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||""))return;
   const q=soal[i],k="abcde".indexOf(e.key.toLowerCase());
-  if(e.key.length===1&&k>=0&&!q.e&&k<q.p.length)$("opts").children[k].click();
+  if(e.key.length===1&&k>=0&&!q.e&&!q.i&&k<q.p.length)$("opts").children[k].click();
   else if(e.key==="ArrowRight"&&i<soal.length-1){i++;draw()}else if(e.key==="ArrowLeft"&&i>0){i--;draw()}});
 function finish(auto){if(sent)return;sent=true;$("ov").hidden=true;clearInterval(tm);$("s2").hidden=true;$("s3").hidden=false;kirim(auto)}
 async function kirim(auto){$("retry").hidden=true;$("who").textContent="Peserta: "+nama;$("sc").textContent="…";$("sum").textContent="Mengirim jawaban, mohon tunggu.";
