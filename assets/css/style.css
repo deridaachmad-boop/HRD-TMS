@@ -2582,3 +2582,79 @@ html,body{overflow-x:clip;}
   pointer-events:auto;
   transition:opacity .35s ease .15s, transform .6s cubic-bezier(.34,1.56,.64,1) .15s;   /* pantulan kecil saat muncul */
 }
+
+/* =========================================================
+   MENU TURUNAN (dropdown) di top bar
+   ========================================================= */
+.nav-item{position:relative;display:flex;align-items:center;}
+
+/* tanda panah kecil di menu induk */
+.nav-item.has-sub > a{display:inline-flex;align-items:center;gap:7px;}
+.nav-item.has-sub > a::before{
+  content:'';order:2;
+  width:6px;height:6px;margin-top:-2px;
+  border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+  transform:rotate(45deg);
+  transition:transform .25s ease;
+}
+.nav-item.has-sub:hover > a::before{transform:rotate(225deg);margin-top:3px;}
+
+/* kotak menu turunan */
+.nav-sub{
+  position:absolute;left:50%;top:100%;z-index:60;
+  min-width:230px;margin-top:6px;padding:8px;
+  background:#fff;border:1px solid var(--paper-100);border-radius:14px;
+  box-shadow:0 22px 44px -18px rgba(13,27,61,.4);
+  opacity:0;visibility:hidden;
+  transform:translate(-50%,-6px);
+  transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s;
+}
+/* jembatan tak terlihat supaya menu tidak hilang saat kursor menyeberang celah */
+.nav-sub::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px;}
+.nav-item:hover .nav-sub,
+.nav-item:has(a:focus-visible) .nav-sub{
+  opacity:1;visibility:visible;
+  transform:translate(-50%,0);
+  transition:opacity .2s ease,transform .2s ease,visibility 0s;
+}
+
+/* isi menu turunan */
+.nav .nav-sub a{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:10px;
+  font-size:14px;font-weight:500;color:var(--steel-600);white-space:nowrap;
+}
+.nav .nav-sub a::before{
+  content:'';flex:none;width:9px;height:8px;
+  background:var(--grad-blue);
+  clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);
+}
+.nav .nav-sub a:hover{background:var(--paper-50);color:var(--forge-500);}
+/* garis biru "menu aktif" hanya untuk menu utama, bukan turunan */
+.nav .nav-sub a::after{display:none !important;}
+.nav .nav-sub a.active{color:var(--steel-600);}
+
+/* bagian tujuan berhenti tepat di bawah top bar */
+[id^="k3-"],[id^="tc-"]{scroll-margin-top:90px;}
+
+/* HP dan layar sempit: turunan tampil sebagai daftar menjorok di bawah induknya */
+@media (max-width:880px){
+  .nav-item{display:block;}
+  .nav-item.has-sub > a::before{display:none;}
+  .nav-item .nav-sub,
+  .nav-item:hover .nav-sub,
+  .nav-item:has(a:focus-visible) .nav-sub{
+    position:static;min-width:0;margin:0;padding:0 0 6px 18px;
+    background:transparent;border:none;border-radius:0;box-shadow:none;
+    opacity:1;visibility:visible;transform:none;transition:none;
+  }
+  .nav-sub::before{display:none;}
+  .nav .nav-sub a{
+    padding:12px 4px;border-radius:0;border-bottom:1px solid var(--paper-100);
+    font-size:15px;
+  }
+  .nav .nav-sub a:hover{background:transparent;}
+}
+@media (prefers-reduced-motion: reduce){
+  .nav-sub,.nav-item.has-sub > a::before{transition:none;}
+}
