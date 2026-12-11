@@ -44,7 +44,7 @@ small,.muted{color:var(--muted);font-size:.88rem}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row>*{width:auto}.grow{flex:1;min-width:150px}
 .q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}.qh{display:flex;justify-content:space-between;margin-bottom:8px;gap:8px}
 .opt{display:flex;gap:8px;align-items:center;margin-top:6px}.opt input[type=radio]{width:auto}.opt input[type=text]{flex:1}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}input[type=checkbox]{width:auto}.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:50}.ov .card{width:100%;max-width:760px;margin:0}.jw{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 8px}.sk{display:flex;gap:8px;align-items:center}.sk input{width:90px}.ov .q{position:relative}.star{position:absolute;top:6px;right:12px;color:var(--bad);font-weight:800;font-size:1.5rem;line-height:1}.q.belum{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}input[type=checkbox]{width:auto}.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:50}.ov .card{width:100%;max-width:760px;margin:0}.jw{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 8px}.sk{display:flex;gap:8px;align-items:center}.sk input{width:90px}.gb{margin:8px 0}.gb img{display:block;max-height:150px;max-width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
 th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:.85rem}
 @media(max-width:860px){.side{position:fixed;left:-290px;z-index:30;transition:left .2s;box-shadow:var(--sh)}.side.open{left:0}.grid2{grid-template-columns:1fr}.menu{display:block}.content{padding:16px}.top{padding:12px 16px}.live{margin-left:0}}
 </style></head><body>
@@ -90,16 +90,16 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:
       <div id="p1" hidden>
         <div class="card"><div class="row"><select id="bsel" class="grow"></select>
           <label class="muted">Durasi tes ini (menit)</label><input id="dur" type="number" min="1" max="240" style="width:90px"></div>
-          <div class="row"><button id="tambah">+ Tambah soal</button><button id="tambahEsai">+ Tambah soal essay</button><button id="btnImpor">Impor CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden>
+          <div class="row"><button id="tambah">+ Tambah soal</button><button id="tambahEsai">+ Tambah soal essay</button><button id="tambahIsian">+ Tambah soal isian</button><button id="btnImpor">Impor CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden>
           <button id="tpl">Template CSV</button><button id="cadangan">Unduh cadangan soal</button><span class="muted" id="cnt"></span>
           <button class="p" id="simpan" style="margin-left:auto">Simpan</button></div>
-          <p class="muted" style="margin:0">Format CSV: pertanyaan, A, B, C, D, E (boleh kosong), kunci (A–E). Soal essay: kosongkan A–E, kunci diisi ESSAY:poin (contoh ESSAY:10), lalu kolom ke-8 (kunci_essay) boleh diisi kunci jawaban essay. Dari Excel, pilih Simpan sebagai CSV.</p></div>
+          <p class="muted" style="margin:0">Format CSV: pertanyaan, A, B, C, D, E (boleh kosong, minimal 2 pilihan), kunci (A–E). Soal essay: kosongkan A–E, kunci ESSAY:poin (contoh ESSAY:10). Soal isian: kosongkan A–E, kunci ISIAN:jawaban (contoh ISIAN:6000 atau ISIAN:2 dan 5). Dari Excel, pilih Simpan sebagai CSV.</p></div>
         <div id="list"></div>
       </div>
 
       <div id="p2" hidden><div class="card"><div class="row"><select id="fb" class="grow"><option value="">Semua tes</option></select>
         <button id="muat">Muat ulang</button><button class="p" id="unduh">Unduh Excel</button><button class="x" id="hapus" hidden>Hapus terpilih</button></div>
-        <div class="tw"><table><thead><tr><th><input type="checkbox" id="pilihSemua" title="Pilih semua"></th><th>#</th><th>Nama</th><th>Tes</th><th>Nilai</th><th>Benar</th><th>Pelanggaran</th><th>Waktu</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+        <div class="tw"><table><thead><tr><th><input type="checkbox" id="pilihSemua" title="Pilih semua"></th><th>#</th><th>Nama</th><th>Tes</th><th>Nilai</th><th>Benar</th><th>Pelanggaran</th><th>Waktu</th><th>Posisi Dilamar</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
         <p class="muted" id="hc"></p></div></div>
 
       <div id="p3" hidden><div class="card"><p class="muted" style="margin-top:0">Soal terkunci sampai Anda membukanya. Peserta hanya bisa memulai tes saat tesnya <b>dibuka</b>. Setelah ditutup, peserta yang sedang mengerjakan tetap bisa menyelesaikan, tetapi tidak ada yang bisa memulai baru. Satu nama hanya bisa memulai sekali per pembukaan.</p>
@@ -110,10 +110,9 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:
 
 <div class="ov" id="ov" hidden><div class="card"><div class="ph"><h3 id="ovj">Periksa Essay</h3><button id="ovx">✕ Tutup</button></div><div id="ovb"></div><div class="row" style="margin-top:12px"><button class="p" id="ovs">Simpan nilai</button><span class="muted" id="ovm"></span></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),H=["A","B","C","D","E"];
-const GRUP=[["Tes Kompetensi",[["metalurgi","T. Metalurgi"],["mesin","Management Trainee"],["industri","Purchasing"],["k3","K3"],["lingkungan","T. Lingkungan"]]],["Tes Kognitif",[["kognitif","Tes Kognitif"],["ketelitian","Tes Ketelitian"]]],["Tes Psikologi",[["psikologi","Tes Psikologi"]]]];
+const GRUP=[["Tes Kompetensi",[["metalurgi","T. Metalurgi"],["mesin","T. Mesin"],["industri","T. Industri"],["k3","K3"],["lingkungan","T. Lingkungan"]]],["Tes Kognitif",[["kognitif","Tes Kognitif"],["ketelitian","Tes Ketelitian"]]],["Tes Psikologi",[["psikologi","Tes Psikologi"]]]];
 const NAMA={};GRUP.forEach(([,l])=>l.forEach(([k,v])=>NAMA[k]=v));
 const JUDUL=["Dashboard","Kelola Soal","Hasil Peserta","Akses Peserta"];
 let pw=sessionStorage.getItem("pw")||"",S=[],R=[],ST=[];
@@ -151,18 +150,18 @@ async function muatStatus(){try{const d=await api("status");ST=d.status;$("sb").
 async function ubahAkses(s){if(!confirm((s.buka?"Tutup":"Buka")+" tes "+s.nama+"?"))return;try{await api(s.buka?"tutup":"buka",{b:s.id});msg("Tes "+s.nama+(s.buka?" ditutup.":" dibuka."));muatStatus()}catch(e){msg(e.message,1)}}
 $("bsel").onchange=muatSoal;
 async function muatSoal(){try{const d=await api("get",{b:$("bsel").value});
-    S=d.soal.map(q=>q.e?{t:q.t,e:true,bobot:q.bobot||10,p:[],j:0,g:q.g||null,k:q.k||""}:{t:q.t,p:[...q.p],j:q.j,g:q.g||null});$("dur").value=d.durasi;draw();msg("")}catch(e){msg(e.message,1)}}
+  S=d.soal.map(q=>q.e?{t:q.t,e:true,bobot:q.bobot||10,p:[],j:0,g:q.g||null}:q.i?{t:q.t,i:true,k:q.k||"",p:[],j:0,g:q.g||null}:{t:q.t,p:[...q.p],j:q.j,g:q.g||null});$("dur").value=d.durasi;draw();msg("")}catch(e){msg(e.message,1)}}
 function draw(){const L=$("list");L.replaceChildren();$("cnt").textContent=S.length+" soal";
   S.forEach((q,k)=>{const ta=h("textarea",{value:q.t,rows:2,placeholder:"Tulis pertanyaan",oninput:()=>q.t=ta.value});
     const ops=q.p.map((o,x)=>h("div",{className:"opt"},h("input",{type:"radio",name:"j"+k,checked:q.j===x,onchange:()=>q.j=x}),
       h("b",{textContent:H[x]+"."}),h("input",{type:"text",value:o,placeholder:"Pilihan "+H[x],oninput:e=>q.p[x]=e.target.value})));
     const gb=h("div",{className:"gb"},...(q.g?[h("img",{src:"/api/img?id="+q.g,alt:""}),h("button",{className:"x",textContent:"Hapus gambar",onclick:()=>{q.g=null;draw()}})]:[h("button",{textContent:"🖼 Tambah gambar",onclick:()=>pilihGambar(q)})]));
-    const kk=q.e?h("div",{},h("div",{className:"muted",textContent:"Kunci jawaban / pedoman penilaian (opsional). Hanya terlihat oleh HRD saat koreksi, tidak ditampilkan ke peserta:"}),h("textarea",{value:q.k||"",rows:3,placeholder:"Tulis kunci jawaban atau poin-poin yang harus ada dalam jawaban",oninput:e=>q.k=e.target.value})):"";
-    L.append(h("div",{className:"q"},h("div",{className:"qh"},h("b",{textContent:"Soal "+(k+1)+(q.e?" (Essay)":"")}),
-      h("span",{},q.e||q.p.length<4?"":h("button",{textContent:q.p.length===4?"+ Pilihan E":"Hapus pilihan E",onclick:()=>{if(q.p.length===4)q.p.push("");else{q.p.pop();if(q.j>3)q.j=0}draw()}}),
-      h("button",{className:"x",textContent:"Hapus",onclick:()=>{S.splice(k,1);draw()}}))),ta,gb,kk,...ops,
-      q.e?h("div",{className:"sk"},h("span",{className:"muted",textContent:"Soal essay · poin maksimal:"}),h("input",{type:"number",min:1,max:100,value:q.bobot,oninput:e=>q.bobot=+e.target.value||10}),h("span",{className:"muted",textContent:"(HRD menilai Benar/Salah. Benar = poin penuh, Salah = 0)"})):h("div",{className:"muted",textContent:"Kunci jawaban: pilih lingkaran di sebelah jawaban yang benar."})))})}
-$("tambahEsai").onclick=()=>{S.push({t:"",e:true,bobot:10,p:[],j:0,g:null,k:""});draw();window.scrollTo(0,document.body.scrollHeight)};
+    L.append(h("div",{className:"q"},h("div",{className:"qh"},h("b",{textContent:"Soal "+(k+1)+(q.e?" (Essay)":q.i?" (Isian)":"")}),
+      h("span",{},q.e||q.i||q.p.length<4?"":h("button",{textContent:q.p.length===4?"+ Pilihan E":"Hapus pilihan E",onclick:()=>{if(q.p.length===4)q.p.push("");else{q.p.pop();if(q.j>3)q.j=0}draw()}}),
+      h("button",{className:"x",textContent:"Hapus",onclick:()=>{S.splice(k,1);draw()}}))),ta,gb,...ops,
+      q.i?h("div",{className:"sk"},h("span",{className:"muted",textContent:"Kunci jawaban:"}),h("input",{type:"text",value:q.k||"",placeholder:"mis. 6000  |  2 dan 5  |  24|0,24",style:"width:260px",oninput:e=>q.k=e.target.value}),h("span",{className:"muted",textContent:"(angka: koma/titik desimal diterima · beberapa jawaban: pakai 'dan' · alternatif: pakai |)"})):q.e?h("div",{className:"sk"},h("span",{className:"muted",textContent:"Soal essay · poin maksimal:"}),h("input",{type:"number",min:1,max:100,value:q.bobot,oninput:e=>q.bobot=+e.target.value||10}),h("span",{className:"muted",textContent:"(dinilai manual oleh HRD)"})):h("div",{className:"muted",textContent:"Kunci jawaban: pilih lingkaran di sebelah jawaban yang benar."})))})}
+$("tambahIsian").onclick=()=>{S.push({t:"",i:true,k:"",p:[],j:0,g:null});draw();window.scrollTo(0,document.body.scrollHeight)};
+$("tambahEsai").onclick=()=>{S.push({t:"",e:true,bobot:10,p:[],j:0,g:null});draw();window.scrollTo(0,document.body.scrollHeight)};
 async function kecilkan(f){const b=await createImageBitmap(f);let s=Math.min(1,900/Math.max(b.width,b.height)),q=.85,out="";
   for(let i=0;i<6;i++){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));
     const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
@@ -173,9 +172,9 @@ function pilihGambar(q){const i=h("input",{type:"file",accept:"image/png,image/j
 $("tambah").onclick=()=>{S.push({t:"",p:["","","",""],j:0});draw();window.scrollTo(0,document.body.scrollHeight)};
 $("simpan").onclick=async()=>{msg("Menyimpan…");try{const d=await api("simpan",{b:$("bsel").value,soal:S,durasi:+$("dur").value});msg("Tersimpan: "+d.jumlah+" soal untuk "+NAMA[$("bsel").value]+".")}catch(e){msg(e.message,1)}};
 function unduhFile(n,t){const a=h("a",{href:URL.createObjectURL(new Blob(["\uFEFF"+t],{type:"text/csv"})),download:n});a.click()}
-$("tpl").onclick=()=>unduhFile("template-soal.csv","pertanyaan,A,B,C,D,E,kunci,kunci_essay\nBerapa hasil 15% dari 240?,32,36,40,48,50,B,\nJelaskan proses annealing pada baja.,,,,,,ESSAY:10,Pemanasan lalu pendinginan lambat untuk melunakkan baja\n");
+$("tpl").onclick=()=>unduhFile("template-soal.csv","pertanyaan,A,B,C,D,E,kunci\nBerapa hasil 15% dari 240?,32,36,40,48,50,B\nJelaskan proses annealing pada baja.,,,,,,ESSAY:10\nBerapa 3 x 4? (soal isian),,,,,,ISIAN:12\n");
 $("cadangan").onclick=()=>{if(!S.length)return msg("Belum ada soal untuk dicadangkan.",1);const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  unduhFile("cadangan-soal-"+$("bsel").value+".csv",["pertanyaan,A,B,C,D,E,kunci,kunci_essay"].concat(S.map(x=>x.e?[x.t,"","","","","","ESSAY:"+x.bobot,x.k||""].map(q).join(","):[x.t,0,1,2,3,4].map((v,i)=>i?x.p[v]||"":v).concat(H[x.j]).map(q).join(","))).join("\n")+"\n")};
+  unduhFile("cadangan-soal-"+$("bsel").value+".csv",["pertanyaan,A,B,C,D,E,kunci"].concat(S.map(x=>x.e?[x.t,"","","","","","ESSAY:"+x.bobot].map(q).join(","):x.i?[x.t,"","","","","","ISIAN:"+x.k].map(q).join(","):[x.t,0,1,2,3,4].map((v,i)=>i?x.p[v]||"":v).concat(H[x.j]).map(q).join(","))).join("\n")+"\n")};
 $("btnImpor").onclick=()=>$("file").click();
 function parseCSV(t){t=t.replace(/^\uFEFF/,"");const f=t.split("\n")[0],d=(f.match(/;/g)||[]).length>(f.match(/,/g)||[]).length?";":",";
   const rows=[];let r=[],c="",q=false;
@@ -186,8 +185,9 @@ function parseCSV(t){t=t.replace(/^\uFEFF/,"");const f=t.split("\n")[0],d=(f.mat
   r.push(c);if(r.some(x=>x.trim()))rows.push(r);return rows}
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();
   fr.onload=()=>{let ok=0,skip=0;parseCSV(fr.result).forEach(r=>{if(/^pertanyaan$/i.test(r[0].trim()))return;
-    const kc=(r[r.length>=7?6:5]||"").trim(),me=kc.match(/^(?:ESSAY|ESAI)(?:\s*[:\-]?\s*(\d+))?$/i);if(me&&r[0].trim()&&r.length>=6){S.push({t:r[0].trim(),e:true,bobot:Math.min(100,+me[1]||10),p:[],j:0,g:null,k:(r[7]||"").trim().slice(0,1000)});ok++;return}
-   const n=r.length>=7?r.slice(1,6).reduce((m,x,i)=>x.trim()?i+1:m,0):4;const k=(r[r.length>=7?6:5]||"").trim().toUpperCase();
+    const kc=(r[r.length>=7?6:5]||"").trim(),me=kc.match(/^(?:ESSAY|ESAI)(?:\s*[:\-]?\s*(\d+))?$/i);if(me&&r[0].trim()&&r.length>=6){S.push({t:r[0].trim(),e:true,bobot:Math.min(100,+me[1]||10),p:[],j:0,g:null});ok++;return}
+    const mi=kc.match(/^ISIAN\s*:\s*([\s\S]+)$/i);if(mi&&r[0].trim()&&r.length>=6){S.push({t:r[0].trim(),i:true,k:mi[1].trim(),p:[],j:0,g:null});ok++;return}
+    const n=r.length>=7?r.slice(1,6).reduce((m,x,i)=>x.trim()?i+1:m,0):4;const k=(r[r.length>=7?6:5]||"").trim().toUpperCase();
     let j="ABCDE".indexOf(k);if(k.length!==1)j=-1;if(j<0&&/^[1-5]$/.test(k))j=+k-1;
     if(r.length<6||n<2||!r[0].trim()||r.slice(1,n+1).some(x=>!x.trim())||j<0||j>=n){skip++;return}
     S.push({t:r[0].trim(),p:r.slice(1,n+1).map(x=>x.trim()),j});ok++});
@@ -195,83 +195,19 @@ $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileR
 async function muatHasil(){try{R=(await api("hasil")).hasil;tabel()}catch(e){msg(e.message,1)}}
 $("muat").onclick=muatHasil;$("fb").onchange=tabel;
 const rows=()=>R.filter(x=>!$("fb").value||x.bidang===$("fb").value);
-const bt=x=>{const T=(x.total||0)+(x.esai||0);if(!x.esai)return[x.benar,T];if(!x.dinilai)return[null,T];const eb=x.esaiBenar!=null?x.esaiBenar:(x.skorEsai!=null&&x.maksEsai?Math.round(x.skorEsai/(x.maksEsai/x.esai)):0);return[(x.benar||0)+eb,T]};
-const btTeks=x=>{const[b,t]=bt(x);return(b==null?"–":b)+"/"+t};
 function tabel(){const L=rows();$("tb").replaceChildren(...L.map((x,i)=>h("tr",{},h("td",{},h("input",{type:"checkbox",checked:PIL.has(x.id),onchange:e=>{e.target.checked?PIL.add(x.id):PIL.delete(x.id);cekPil()}})),h("td",{textContent:i+1}),h("td",{textContent:x.nama}),h("td",{textContent:x.bidang}),
-  h("td",{textContent:x.nilai==null?"⏳ Menunggu essay":x.nilai}),h("td",{textContent:btTeks(x)}),h("td",{textContent:x.pelanggaran||0}),h("td",{textContent:new Date(x.waktu).toLocaleString("id-ID")}),h("td",{style:"white-space:nowrap"},x.esai?h("button",{textContent:x.dinilai?"Lihat/ubah":"Periksa",onclick:()=>periksa(x)}):"",h("button",{textContent:"📄 PDF",title:"Cetak lembar hasil (PDF)",style:"margin-left:6px",onclick:()=>cetak(x)})))));
+  h("td",{textContent:x.nilai==null?"⏳ Menunggu essay":x.nilai}),h("td",{textContent:x.benar+"/"+x.total}),h("td",{textContent:x.pelanggaran||0}),h("td",{textContent:new Date(x.waktu).toLocaleString("id-ID")}),h("td",{textContent:x.posisi||"–"}),h("td",{},x.esai?h("button",{textContent:x.dinilai?"Lihat/ubah":"Periksa",onclick:()=>periksa(x)}):""))));
   cekPil();$("hc").textContent=L.length+" hasil"+(L.filter(x=>x.nilai!=null).length?" · rata-rata nilai "+Math.round(L.filter(x=>x.nilai!=null).reduce((a,x)=>a+x.nilai,0)/L.filter(x=>x.nilai!=null).length):"")}
 let PX=null;
 async function periksa(x){try{const e=await api("esaiGet",{id:x.id});PX=x;$("ovj").textContent="Periksa Essay — "+x.nama+" ("+x.bidang+")";$("ovm").textContent="";
   $("ovb").replaceChildren(h("p",{className:"muted",textContent:"Pilihan ganda: benar "+x.benar+" dari "+x.total+". Nilai akhir dihitung dari poin pilihan ganda + poin essay."}),
-  ...e.items.map((it,k)=>h("div",{className:"q"},!e.skor?h("span",{className:"star",textContent:"*",title:"Belum dinilai"}):"",h("b",{textContent:"Essay "+(k+1)+" · poin maksimal "+it.bobot}),h("p",{textContent:it.t,style:"margin:6px 0"}),
+  ...e.items.map((it,k)=>h("div",{className:"q"},h("b",{textContent:"Essay "+(k+1)+" · poin maksimal "+it.bobot}),h("p",{textContent:it.t,style:"margin:6px 0"}),
     h("div",{className:"jw",textContent:it.a||"(tidak dijawab)"}),
-    it.k?h("div",{className:"jw",style:"border-color:var(--ok)",textContent:"Kunci: "+it.k}):h("div",{className:"muted",textContent:"(Kunci jawaban tidak diisi)"}),
-    h("div",{className:"sk"},...[["b","Benar (+"+it.bobot+")"],["s","Salah (0)"]].map(([v,l])=>h("label",{className:"sk",style:"margin:0;font-weight:600"},h("input",{type:"radio",name:"sk"+k,value:v,style:"width:auto",checked:!!e.skor&&(v==="b")===(e.skor[k]>=it.bobot)}),l))))));
+    h("div",{className:"sk"},h("span",{className:"muted",textContent:"Skor:"}),h("input",{type:"number",min:0,max:it.bobot,step:"0.5",value:e.skor?e.skor[k]:"",className:"skr"}),h("span",{className:"muted",textContent:"/ "+it.bobot})))));
   $("ov").hidden=false}catch(er){msg(er.message,1)}}
 $("ovx").onclick=()=>{$("ov").hidden=true};
-$("ovb").addEventListener("change",e=>{const c=e.target.closest(".q");if(c){c.classList.remove("belum");const s=c.querySelector(".star");if(s)s.remove()}});
-$("ovs").onclick=async()=>{const n=document.querySelectorAll("#ovb .q").length,skor=[];for(let k=0;k<n;k++){const r=document.querySelector('#ovb input[name="sk'+k+'"]:checked');skor.push(r?r.value==="b":null)}
-const kosong=[...document.querySelectorAll("#ovb .q")].filter((c,k)=>skor[k]===null);
-  if(kosong.length){kosong.forEach(c=>{c.classList.add("belum");if(!c.querySelector(".star"))c.prepend(h("span",{className:"star",textContent:"*",title:"Belum dinilai"}))});kosong[0].scrollIntoView({behavior:"smooth",block:"center"});return $("ovm").textContent="Masih ada "+kosong.length+" soal essay yang belum dinilai (ditandai *)."}
-  $("ovm").textContent="Menyimpan…";
+$("ovs").onclick=async()=>{const skor=[...document.querySelectorAll("#ovb .skr")].map(i=>+i.value||0);$("ovm").textContent="Menyimpan…";
   try{const d=await api("esaiNilai",{id:PX.id,skor});$("ov").hidden=true;msg("Nilai tersimpan. Nilai akhir "+PX.nama+": "+d.nilai);muatHasil()}catch(er){$("ovm").textContent=er.message}};
-const BAGIAN={industri:[["A","PERENCANAAN, KEBUTUHAN & BILL OF MATERIAL",1,10],["B","SUPPLIER, NEGOSIASI & PERJANJIAN PEMBELIAN",11,20],["C","KEPABEANAN, DOKUMEN, PENGIRIMAN & PEMBAYARAN",21,30],["D","PEMERIKSAAN BARANG & PENGENDALIAN MUTU PEMBELIAN",31,40],["E","SISTEM DATA, K3 & 5R, ETIKA & KOORDINASI",41,50]]};
-const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const p2=n=>String(n).padStart(2,"0"),tglS=d=>d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear(),jamS=d=>p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());
-function lembar(x,e){
-  const id=x.b||Object.keys(NAMA).find(k=>NAMA[k]===x.bidang)||"",T=(x.total||0)+(x.esai||0);
-  const st=x.det?x.det.split(""):Array(T).fill("?"),es=new Set(),cnt=(a,c)=>a.filter(v=>v===c).length,sum=a=>a.reduce((s,v)=>s+v,0);
-  const dinilai=!!(e&&e.skor);
-  if(x.esai&&e&&e.items)e.items.forEach((it,k)=>{es.add(it.i);const kosong=!String(it.a||"").trim();st[it.i]=kosong?"K":(dinilai?(e.skor[k]>=it.bobot?"B":"S"):"E")});
-  const pg=st.filter((_,i)=>!es.has(i)),ey=st.filter((_,i)=>es.has(i)),ada=!!x.det;
-  const jP=ada?pg.length:(x.total||0),bP=ada?cnt(pg,"B"):x.benar,sP=ada?cnt(pg,"S"):null,kP=ada?cnt(pg,"K"):null;
-  const jE=x.esai||0,mE=x.maksEsai||0,bE=dinilai?cnt(ey,"B"):null,sE=dinilai?cnt(ey,"S"):null,kE=jE?cnt(ey,"K"):null,pE=dinilai?sum(e.skor):null;
-  const tot=(...v)=>v.some(a=>a==null)?null:sum(v),ok=v=>v==null?"–":v;
-  const jT=jP+jE,bT=tot(bP,jE?bE:0),sT=tot(sP,jE?sE:0),kT=tot(kP,jE?kE:0),pT=tot(bP,jE?pE:0);
-  const selesai=new Date(x.waktu),mulai=x.mulai?new Date(x.mulai):null,det=mulai?Math.max(0,Math.round((selesai-mulai)/1000)):null;
-  const dur=x.durasi||(ST.find(s=>s.id===id)||{}).durasi,now=new Date();
-  const grup=GRUP.find(([,l])=>l.some(([k])=>k===id));
-  return{posisi:NAMA[id]||x.bidang,cetak:tglS(now)+", "+p2(now.getHours())+":"+p2(now.getMinutes()),nama:x.nama,tglTes:tglS(selesai),namaTes:NAMA[id]||x.bidang,jenis:x.jenis||(grup?grup[0]:"–"),
-    mulai:mulai?jamS(mulai):"–",selesai:jamS(selesai),lama:det==null?"–":Math.floor(det/60)+" menit "+(det%60)+" detik",durasi:dur?dur+" menit":"–",
-    status:x.terlambat?"Terlambat":x.otomatis?"Waktu habis":(x.mulai?"Tepat waktu":"–"),pel:(x.pelanggaran||0)+" kali (pindah tab / keluar halaman)",
-    nilai:x.nilai==null?"–":String(x.nilai),
-    baris:[["Pilihan Ganda",jP,ok(bP),ok(sP),ok(kP),ok(bP)+" / "+jP],
-      jE?["Essay (bila ada)",jE,ok(bE),ok(sE),ok(kE),ok(pE)+" / "+mE]:["Essay (bila ada)","–","–","–","–","–"],
-      ["Total",jT,ok(bT),ok(sT),ok(kT),ok(pT)+" / "+(jP+mE)]],
-    pct:bT==null||!jT?"–":Math.round(bT/jT*100),
-    bagian:(BAGIAN[id]||[]).map(([h,n,a,b])=>{const s=st.slice(a-1,b);return[h,n,a+" – "+b,(s.length&&!s.some(v=>v==="?"||v==="E")?cnt(s,"B"):"–")+" / "+(b-a+1)]})};
-}
-function buatPDF(J,L){
-  const d=new J({unit:"mm",format:"a4"}),W=210,M=14,CW=W-2*M;let y=14;
-  const F=(s,z)=>{d.setFont("helvetica",s);d.setFontSize(z)},G=[240,240,240],MM=.3528;
-  const kotak=(x,y,w,h,f)=>{if(f){d.setFillColor(...f);d.rect(x,y,w,h,"F")}d.setDrawColor(45);d.setLineWidth(.25);d.rect(x,y,w,h)};
-  const isi=(t,x,y,w,h,o={})=>{const z=o.z||10;F(o.b?"bold":"normal",z);const ls=d.splitTextToSize(String(t),w-4.4),lh=z*MM*1.22,top=y+(h-ls.length*lh)/2+z*MM*.82;
-    ls.forEach((l,i)=>o.c?d.text(l,x+w/2,top+i*lh,{align:"center"}):d.text(l,x+2.2,top+i*lh));return ls.length};
-  const tinggi=(ts,ws,z)=>{F("normal",z||10);return Math.max(8.2,Math.max(...ts.map((t,i)=>d.splitTextToSize(String(t),ws[i]-4.4).length))*(z||10)*MM*1.22+3.6)};
-  const bar=t=>{d.setFillColor(0);d.rect(M,y,CW,7,"F");F("bold",10);d.setTextColor(255);d.text(t,M+2.5,y+4.9);d.setTextColor(0);y+=7};
-  F("bold",17);d.text("PT TIMUR MEGAH STEEL",M,y+5);F("normal",10);d.text("Human Resource Development",M,y+11);
-  F("normal",9.5);d.text("Posisi : "+L.posisi,W-M,y+4,{align:"right"});d.text("Tanggal Cetak: "+L.cetak,W-M,y+9.5,{align:"right"});
-  y+=16;d.setDrawColor(0);d.setLineWidth(.9);d.line(M,y,W-M,y);
-  y+=11;F("bold",15);d.text("LEMBAR HASIL TES SELEKSI PELAMAR",W/2,y,{align:"center"});y+=6;
-  bar("A. DATA PESERTA DAN PELAKSANAAN TES");
-  const wa=[.19,.32,.19,.30].map(v=>v*CW);
-  [["Nama Peserta",L.nama,"Tanggal Tes",L.tglTes],["Nama Tes",L.namaTes,"Jenis Tes",L.jenis],["Waktu Mulai",L.mulai,"Waktu Selesai",L.selesai],["Lama Pengerjaan",L.lama,"Durasi Tersedia",L.durasi],["Status Pengiriman",L.status,"Pelanggaran",L.pel]].forEach(r=>{
-    const h=tinggi(r,wa);let x=M;r.forEach((t,i)=>{kotak(x,y,wa[i],h,i%2?null:G);isi(t,x,y,wa[i],h,{b:i%2===0});x+=wa[i]});y+=h});
-  y+=5;bar("B. HASIL TES");
-  const bw=CW*.24,tw=CW*.76,wb=[150,85,72,70,140,100].map(v=>v/617*tw),rh=8.2;
-  kotak(M,y,bw,rh*4);F("bold",9.5);d.text("NILAI AKHIR",M+bw/2,y+8,{align:"center"});F("bold",40);d.text(L.nilai,M+bw/2,y+21.5,{align:"center"});F("normal",8.5);d.text("dari skala 0 – 100",M+bw/2,y+28.8,{align:"center"});
-  [["Jenis Soal","Jumlah","Benar","Salah","Tidak Dijawab","Poin"],...L.baris].forEach((r,ri)=>{let x=M+bw;r.forEach((t,i)=>{kotak(x,y,wb[i],rh,ri===0?G:null);isi(t,x,y,wb[i],rh,{b:ri===0||ri===3,c:i>0});x+=wb[i]});y+=rh});
-  y+=3.5;F("normal",8.8);const nt=d.splitTextToSize("Persentase benar: "+L.pct+"%. Nilai akhir = (poin benar pilihan ganda + poin essay) ÷ (poin maksimal pilihan ganda + essay) × 100. Essay dinilai Benar/Salah oleh HRD.",CW);
-  nt.forEach((l,i)=>d.text(l,M,y+3+i*3.9));y+=nt.length*3.9+3;
-  if(L.bagian.length){y+=2;bar("C. INFORMASI UMUM MATERI SOAL");const wc=[.105,.57,.16,.165].map(v=>v*CW);
-    [["Bagian","Kelompok Kompetensi","Nomor Soal","Benar"],...L.bagian].forEach((r,ri)=>{const h=ri?tinggi(r,wc):8.2;let x=M;r.forEach((t,i)=>{kotak(x,y,wc[i],h,ri===0?G:null);isi(t,x,y,wc[i],h,{b:ri===0||i===0,c:i!==1});x+=wc[i]});y+=h})}
-  y+=12;F("normal",10);d.text("Penilai,",M+27,y);y+=28;d.setDrawColor(0);d.setLineWidth(.3);d.line(M,y,M+70,y);d.text("Tim HRD",M+35,y+5.5,{align:"center"});
-  d.setLineWidth(.3);d.line(M,285,W-M,285);F("normal",9);d.text("Dokumen ini rahasia dan hanya untuk keperluan seleksi internal PT Timur Megah Steel.",W/2,290,{align:"center"});
-  return d;
-}
-async function cetak(x){try{msg("Menyiapkan PDF…");if(typeof window.jspdf==="undefined")throw new Error("Pustaka PDF belum termuat. Muat ulang halaman lalu coba lagi.");
-  const e=x.esai?await api("esaiGet",{id:x.id}):null;if(!ST.length)ST=(await api("status")).status;
-  const L=lembar(x,e);buatPDF(window.jspdf.jsPDF,L).save("Hasil Tes - "+String(x.nama).replace(/[^\w\- ]+/g,"").trim()+" - "+L.namaTes.replace(/[^\w\- ]+/g,"")+".pdf");msg("PDF dibuat: "+x.nama)}catch(er){msg(er.message,1)}}
 const PIL=new Set();
 function cekPil(){const ids=new Set(rows().map(x=>x.id));[...PIL].forEach(i=>{if(!ids.has(i))PIL.delete(i)});$("hapus").hidden=!PIL.size;$("hapus").textContent="Hapus terpilih ("+PIL.size+")";$("pilihSemua").checked=ids.size>0&&PIL.size===ids.size}
 $("pilihSemua").onchange=e=>{PIL.clear();if(e.target.checked)rows().forEach(x=>PIL.add(x.id));tabel()};
@@ -281,10 +217,10 @@ const fmtWaktu=w=>new Date(w).toLocaleString("id-ID",{day:"2-digit",month:"2-dig
 $("unduh").onclick=()=>{
   if(typeof XLSX==="undefined")return msg("Pustaka Excel belum termuat. Muat ulang halaman lalu coba lagi.",1);
   const L=rows();if(!L.length)return msg("Belum ada hasil untuk diunduh.",1);
-  const aoa=[["No","Nama","Tes","Nilai","Benar","Total Soal","Pelanggaran","Waktu Pengerjaan"]]
-    .concat(L.map((x,i)=>[i+1,x.nama,x.bidang,x.nilai==null?"Menunggu essay":x.nilai,bt(x)[0]==null?"-":bt(x)[0],bt(x)[1],x.pelanggaran||0,fmtWaktu(x.waktu)]));
+  const aoa=[["No","Nama","Tes","Nilai","Benar","Total Soal","Pelanggaran","Waktu Pengerjaan","Posisi Dilamar"]]
+    .concat(L.map((x,i)=>[i+1,x.nama,x.bidang,x.nilai==null?"Menunggu essay":x.nilai,x.benar,x.total,x.pelanggaran||0,fmtWaktu(x.waktu),x.posisi||"-"]));
   const ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"]=[{wch:5},{wch:28},{wch:16},{wch:8},{wch:8},{wch:11},{wch:12},{wch:18}];
+  ws["!cols"]=[{wch:5},{wch:28},{wch:16},{wch:8},{wch:8},{wch:11},{wch:12},{wch:18},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Hasil Tes");
   XLSX.writeFile(wb,"hasil-tes-"+new Date().toISOString().slice(0,10)+".xlsx")};
 </script></body></html>
